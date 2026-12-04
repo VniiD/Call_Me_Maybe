@@ -16,7 +16,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "flake8>=7.0",
-    "mypy>=1.8",
+    "mypy>=1.8,<2",
     "pytest>=8.0",
 ]
 
