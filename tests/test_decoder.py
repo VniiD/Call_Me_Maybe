@@ -61,7 +61,10 @@ def test_function_name_is_masked() -> None:
     pieces = [""] + list(dict.fromkeys("fn_alpha"))
     client = ModelClient(
         model=FakeModel(pieces, "fn_alpha"),
-        vocabulary=Vocabulary(pieces=pieces),
+        vocabulary=Vocabulary(
+            pieces=pieces,
+            token_ids={piece: index for index, piece in enumerate(pieces)},
+        ),
     )
     selected = choose_function(client, "use alpha", functions)
     assert selected.name == "fn_alpha"

@@ -99,4 +99,19 @@ with a deterministic fake SDK.
 - Public BPE vocabulary decoding.
 - Recursive array/object support.
 - Comprehensive model-free tests.
+- Public byte-level BPE tokenizer with optional SDK-tokenizer comparison.
+- Terminal and HTML trace visualization.
+
+Trace constrained token selection:
+
+```bash
+uv run python -m src --trace
+uv run python -m src --trace-html data/output/trace.html
+```
+
+Exercise the bonus tokenizer implementation:
+
+```bash
+uv run python -m src --use-own-tokenizer
+```
 

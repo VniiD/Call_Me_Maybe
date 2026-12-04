@@ -8,6 +8,7 @@ from .errors import CallMeMaybeError
 from .io_utils import load_functions, load_prompts
 from .model import ModelClient
 from .models import FunctionCall, FunctionDefinition, PromptItem
+from .trace import TraceRecorder
 
 
 def build_call(
@@ -29,11 +30,17 @@ def process_files(
     functions_path: Path,
     prompts_path: Path,
     model_name: str,
+    use_sdk_tokenizer: bool = True,
+    trace: TraceRecorder | None = None,
 ) -> List[FunctionCall]:
     """Load, decode and validate every request."""
     functions = load_functions(functions_path)
     prompts = load_prompts(prompts_path)
-    client = ModelClient.create(model_name)
+    client = ModelClient.create(
+        model_name,
+        use_sdk_tokenizer,
+        trace,
+    )
     calls: List[FunctionCall] = []
     errors: List[str] = []
     for index, prompt in enumerate(prompts, start=1):

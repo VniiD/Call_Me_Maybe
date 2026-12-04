@@ -19,11 +19,18 @@ from .model import ModelClient
 from .models import FunctionDefinition, ParameterSchema
 
 
-def best_token(logits: Sequence[float], allowed: Sequence[int]) -> int:
+def best_token(
+    client: ModelClient,
+    logits: Sequence[float],
+    allowed: Sequence[int],
+    prefix: str,
+) -> int:
     """Choose highest-logit allowed token."""
     if not allowed:
         raise DecodeError("mask has no valid next token")
-    return max(allowed, key=lambda token_id: logits[token_id])
+    token_id = max(allowed, key=lambda candidate: logits[candidate])
+    client.record(prefix, list(allowed), token_id)
+    return token_id
 
 
 def top_tokens(
@@ -56,7 +63,12 @@ def literal(
             prefix,
             unique,
         )
-        token_id = best_token(client.logits(token_ids), allowed)
+        token_id = best_token(
+            client,
+            client.logits(token_ids),
+            allowed,
+            prefix,
+        )
         prefix += client.vocabulary.pieces[token_id]
         token_ids.append(token_id)
         if prefix in unique and not any(
@@ -114,7 +126,7 @@ def decode_string(
                 if piece
                 and string_status(generated + piece)[0]
             ]
-        token_id = best_token(logits, valid)
+        token_id = best_token(client, logits, valid, generated)
         generated += client.vocabulary.pieces[token_id]
         token_ids.append(token_id)
         okay, complete = string_status(generated)
@@ -139,7 +151,7 @@ def decode_number(
         boundaries = stop_ids(client.vocabulary.pieces)
         if complete:
             allowed.extend(boundaries)
-        token_id = best_token(logits, allowed)
+        token_id = best_token(client, logits, allowed, value)
         if token_id in boundaries:
             parsed = json.loads(value)
             if integer:
